@@ -28,7 +28,7 @@ class Settings {
 
 		add_settings_section(
 			'b-east',
-			__( 'General', 'b-east' ),
+			__( 'B-east', 'b-east' ),
 			array( $this, 'settings_section_callback' ),
 			'b-east'
 		);
@@ -38,13 +38,6 @@ class Settings {
 			__( 'API key', 'b-east' ),
 			array( $this, 'apikey_callback' ),
 			'b-east',
-			'b-east'
-		);
-
-		add_settings_section(
-			'b-east_default_product',
-			__( 'Default product', 'b-east' ),
-			array( $this, 'settings_section_callback' ),
 			'b-east'
 		);
 

@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.2.0';
+	public static $version = '0.2.1';
 
 	/**
 	 * Get singleton instance of plugin.
@@ -86,6 +86,7 @@ class Plugin {
 			'source'           => 'woocommerce',
 			'source_reference' => $order->get_id(),
 			'product_code'     => $order->get_meta( self::META_PRODUCT_CODE ),
+			'request_label'    => true,
 		);
 
 		$url      = BEAST_API_BASE_URL . '/shipments';

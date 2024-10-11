@@ -71,7 +71,9 @@ class MetaBox {
 		$order = $order_id_or_order instanceof WC_Order ? $order_id_or_order : wc_get_order( $order_id_or_order );
 
 		$account = Plugin::get_account_info();
-		$options = $account['authorized_countries'][ mb_strtolower( $order->get_shipping_country() ) ]['options'];
+		$options = isset( $account['authorized_countries'][ mb_strtolower( $order->get_shipping_country() ) ]['options'] )
+			? $account['authorized_countries'][ mb_strtolower( $order->get_shipping_country() ) ]['options']
+			: [];
 		$order   = \wc_get_order( $order );
 
 		$beast = $order->get_meta( 'b-east' );
