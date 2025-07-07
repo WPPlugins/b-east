@@ -1,23 +1,19 @@
-# Copyright (C) 2024 B-east Netherlands B.V.
-# This file is distributed under the same license as the B-east Shipping Method for WooCommerce package.
 msgid ""
 msgstr ""
 "Project-Id-Version: B-east for WooCommerce\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/b-east\n"
-"POT-Creation-Date: 2024-10-10 09:37:01+00:00\n"
-"PO-Revision-Date: 2024-MO-DA HO:MI+ZONE\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/b-east-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2025-07-04 12:33:11+00:00\n"
+"PO-Revision-Date: 2024-MO-DA HO:MI+ZONE\n"
+"Language: nl\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Poedit-Country: United States\n"
 "X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-KeywordsList: __;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;"
-"_nx_noop:1,2,3c;esc_attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;"
-"esc_html_x:1,2c;\n"
+"X-Poedit-KeywordsList: __;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;_nx_noop:1,2,3c;esc_attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;esc_html_x:1,2c;\n"
 "X-Poedit-Basepath: ../\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-Bookmarks: \n"
@@ -28,77 +24,114 @@ msgstr ""
 msgid "B-east Settings"
 msgstr "B-east instellingen"
 
-#: includes/class-menu.php:31 includes/class-orderlist.php:103
-#: includes/class-settings.php:31
+#: includes/class-menu.php:31
+#: includes/class-orderlist.php:115
+#: includes/class-settings.php:34
 msgid "B-east"
 msgstr "B-east"
 
-#: includes/class-menu.php:64
+#: includes/class-menu.php:63
 msgid "Save Settings"
 msgstr "Instellingen opslaan"
 
 #. translators: %s: team name
-#: includes/class-menu.php:75
+#: includes/class-menu.php:74
+#, php-format
 msgid "Prices and terms for %s"
 msgstr "Prijzen en voorwaarden voor %s"
 
-#: includes/class-menu.php:90 includes/class-metabox.php:122
-#: includes/class-orderlist.php:199
+#: includes/class-menu.php:89
+#: includes/class-metabox.php:131
+#: includes/class-orderlist.php:212
 msgid "Standard"
 msgstr "Standaard"
 
-#: includes/class-metabox.php:88
+#: includes/class-metabox.php:93
 msgid "Show label"
 msgstr "Toon label"
 
-#: includes/class-metabox.php:91
+#: includes/class-metabox.php:97
 msgid "Show on B-east"
 msgstr "Bekijk op B-east"
 
-#: includes/class-metabox.php:111 includes/class-orderlist.php:179
+#: includes/class-metabox.php:118
+#: includes/class-orderlist.php:192
 msgid "Number of parcels"
 msgstr "Aantal colli"
 
-#: includes/class-metabox.php:119
+#: includes/class-metabox.php:128
 msgid "Product"
 msgstr "Product"
 
-#: includes/class-metabox.php:127 includes/class-orderlist.php:120
+#: includes/class-metabox.php:137
+#: includes/class-orderlist.php:131
 msgid "Send to B-east"
 msgstr "Stuur naar B-east"
 
-#: includes/class-orderlist.php:101
+#: includes/class-orderlist.php:111
 msgid "Label"
 msgstr "Label"
 
-#: includes/class-orderlist.php:121
+#: includes/class-orderlist.php:132
 msgid "Set B-east options"
 msgstr "B-east opties instellen"
 
-#: includes/class-orderlist.php:215
-msgid "Submit"
-msgstr "Verzenden"
-
-#: includes/class-settings.php:38
+#: includes/class-settings.php:41
 msgid "API key"
 msgstr "API-sleutel"
 
-#: includes/class-settings.php:81
+#: includes/class-settings.php:50
+msgid "Reference template"
+msgstr "Sjabloon referentie"
+
+#: includes/class-settings.php:102
+msgid "This template is used as an order reference in B-east. Use \":order\" as a placeholder for the order number."
+msgstr "Dit sjabloon wordt gebruikt voor de referentie in B-east. Gebruik \":order\" als een plaatsvervanger voor het ordernummer."
+
+#: includes/class-settings.php:153
 msgid "Invalid api key"
 msgstr "Ongeldige API-sleutel"
 
-#. Plugin Name of the plugin/theme
+#. Plugin Name of the plugin
+#: b-east.php
 msgid "B-east for WooCommerce"
 msgstr "B-east voor WooCommerce"
 
-#. Plugin URI of the plugin/theme
+#. Plugin URI of the plugin
+#: b-east.php
 msgid "https://app.b-east.nl/login"
 msgstr "https://app.b-east.nl/login"
 
-#. Description of the plugin/theme
+#. Description of the plugin
+#: b-east.php
 msgid "Integrate B-east shipping method with WooCommerce."
 msgstr "Integreer B-east met WooCommerce."
 
-#. Author of the plugin/theme
+#. Author of the plugin
+#: b-east.php
 msgid "B-east Netherlands B.V."
 msgstr "B-east Netherlands B.V."
+
+#: includes/class-settings.php:59
+msgid "Request label"
+msgstr "Label aanvragen"
+
+#: includes/class-settings.php:115
+msgid "Directly request a label"
+msgstr "Direct een label aanvragen"
+
+#: includes/class-settings.php:116
+msgid "When an order is sent to B-east, directly request a label. The order immediately gets a barcode from the carrier, but cannot be modified anymore."
+msgstr "Als een order wordt verzonden naar B-east, direct een label aanvragen. De order krijgt direct een barcode van de vervoerder, maar kan niet meer aangepast worden."
+
+#: includes/class-settings.php:67
+msgid "Autosync"
+msgstr "Autosync"
+
+#: includes/class-settings.php:130
+msgid "Automatically synchronize new orders"
+msgstr "Nieuwe orders automatisch synchroniseren"
+
+#: includes/class-settings.php:131
+msgid "Automatically send an order to B-east when it is paid."
+msgstr "Verstuur een order automatisch naar B-east zodra het betaald is."

@@ -6,6 +6,7 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
+    'Beast\\WooCommerce\\Autosync' => $baseDir . '/includes/class-autosync.php',
     'Beast\\WooCommerce\\CreateShipment' => $baseDir . '/includes/class-createshipment.php',
     'Beast\\WooCommerce\\Menu' => $baseDir . '/includes/class-menu.php',
     'Beast\\WooCommerce\\MetaBox' => $baseDir . '/includes/class-metabox.php',

@@ -25,6 +25,9 @@ class Settings {
 	 */
 	public function admin_init() {
 		register_setting( 'b-east', 'beast_apikey', array( 'sanitize_callback' => array( $this, 'sanitize_apikey' ) ) );
+		register_setting( 'b-east', 'beast_referencetemplate', array( 'default' => 'WooCommerce order #:order' ) );
+		register_setting( 'b-east', 'beast_requestlabel', array( 'default' => true ) );
+		register_setting( 'b-east', 'beast_autosync' );
 
 		add_settings_section(
 			'b-east',
@@ -37,6 +40,32 @@ class Settings {
 			'beast_apikey',
 			__( 'API key', 'b-east' ),
 			array( $this, 'apikey_callback' ),
+			'b-east',
+			'b-east',
+			array( 'label_for' => 'beast_apikey' )
+		);
+
+		add_settings_field(
+			'beast_referencetemplate',
+			__( 'Reference template', 'b-east' ),
+			array( $this, 'referencetemplate_callback' ),
+			'b-east',
+			'b-east',
+			array( 'label_for' => 'beast_referencetemplate' )
+		);
+
+		add_settings_field(
+			'beast_requestlabel',
+			__( 'Request label', 'b-east' ),
+			array( $this, 'requestlabel_callback' ),
+			'b-east',
+			'b-east'
+		);
+
+		add_settings_field(
+			'beast_autosync',
+			__( 'Autosync', 'b-east' ),
+			array( $this, 'autosync_callback' ),
 			'b-east',
 			'b-east'
 		);
@@ -57,9 +86,50 @@ class Settings {
 	 * @return void
 	 */
 	public function apikey_callback() {
-		$options = get_option( 'beast_apikey' );
 		?>
-		<input type="text" size="48" name="beast_apikey" value="<?php echo esc_attr( $options ); ?>">
+		<input type="text" class="regular-text" name="beast_apikey" id="beast_apikey" value="<?php form_option( 'beast_apikey' ); ?>">
+		<?php
+	}
+
+	/**
+	 * Reference template field callback.
+	 *
+	 * @return void
+	 */
+	public function referencetemplate_callback() {
+		?>
+		<input type="text" class="regular-text" name="beast_referencetemplate" id="beast_referencetemplate" value="<?php form_option( 'beast_referencetemplate' ); ?>">
+		<p class="description"><?php esc_html_e( 'This template is used as an order reference in B-east. Use ":order" as a placeholder for the order number.', 'b-east' ); ?></p>
+		<?php
+	}
+
+	/**
+	 * Request label field callback.
+	 *
+	 * @return void
+	 */
+	public function requestlabel_callback() {
+		?>
+		<label for="beast_requestlabel">
+			<input name="beast_requestlabel" type="checkbox" id="beast_requestlabel" value="1" <?php checked( '1', get_option( 'beast_requestlabel' ) ); ?> />
+			<?php esc_html_e( 'Directly request a label', 'b-east' ); ?>
+			<p class="description"><?php esc_html_e( 'When an order is sent to B-east, directly request a label. The order immediately gets a barcode from the carrier, but cannot be modified anymore.', 'b-east' ); ?></p>
+		</label>
+		<?php
+	}
+
+	/**
+	 * Autosync field callback.
+	 *
+	 * @return void
+	 */
+	public function autosync_callback() {
+		?>
+		<label for="beast_autosync">
+			<input name="beast_autosync" type="checkbox" id="beast_autosync" value="1" <?php checked( '1', get_option( 'beast_autosync' ) ); ?> />
+			<?php esc_html_e( 'Automatically synchronize new orders', 'b-east' ); ?>
+			<p class="description"><?php esc_html_e( 'Automatically send an order to B-east when it is paid.', 'b-east' ); ?></p>
+		</label>
 		<?php
 	}
 

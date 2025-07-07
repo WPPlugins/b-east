@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.2.1';
+	public static $version = '0.3.0';
 
 	/**
 	 * Get singleton instance of plugin.
@@ -51,6 +51,7 @@ class Plugin {
 	 * @return void
 	 */
 	public static function load() {
+		new Autosync();
 		new CreateShipment();
 		new Menu();
 		new MetaBox();
@@ -69,6 +70,8 @@ class Plugin {
 	public static function create_shipment( $order_id, $order ) {
 		global $wp_filesystem;
 
+		$request_label = '1' === get_option( 'beast_requestlabel' );
+
 		$body = array(
 			'first_name'       => $order->get_shipping_first_name(),
 			'last_name'        => $order->get_shipping_last_name(),
@@ -81,12 +84,12 @@ class Plugin {
 			'country'          => strtolower( $order->get_shipping_country() ),
 			'email_address'    => $order->get_billing_email(),
 			'phone_number'     => $order->get_billing_phone(),
-			'reference'        => "WooCommerce order #{$order->get_id()}",
+			'reference'        => str_replace( ':order', $order->get_id(), get_option( 'beast_referencetemplate' ) ),
 			'collo'            => $order->get_meta( self::META_NUM_COLLI ) ? $order->get_meta( self::META_NUM_COLLI ) : 1,
 			'source'           => 'woocommerce',
 			'source_reference' => $order->get_id(),
 			'product_code'     => $order->get_meta( self::META_PRODUCT_CODE ),
-			'request_label'    => true,
+			'request_label'    => $request_label,
 		);
 
 		$url      = BEAST_API_BASE_URL . '/shipments';
@@ -103,7 +106,7 @@ class Plugin {
 		$order->update_meta_data( 'b-east', $beast_shipment );
 		$order->save();
 
-		if ( ! isset( $beast_shipment->barcode ) ) {
+		if ( ! isset( $beast_shipment->barcode ) || ! $request_label ) {
 			return;
 		}
 
@@ -138,6 +141,10 @@ class Plugin {
 	 * @return string
 	 */
 	public static function label_filename_for_order( WC_Order $order ) {
+		if ( false === is_object( $order->get_meta( 'b-east' ) ) ) {
+			return '';
+		}
+
 		return 'beast-' . $order->get_id() . '-' . $order->get_meta( 'b-east' )->barcode . '.pdf';
 	}
 

@@ -73,10 +73,13 @@ class MetaBox {
 		$account = Plugin::get_account_info();
 		$options = isset( $account['authorized_countries'][ mb_strtolower( $order->get_shipping_country() ) ]['options'] )
 			? $account['authorized_countries'][ mb_strtolower( $order->get_shipping_country() ) ]['options']
-			: [];
+			: array();
 		$order   = \wc_get_order( $order );
 
 		$beast = $order->get_meta( 'b-east' );
+
+		$wp_upload = wp_get_upload_dir();
+		$path      = '/b-east/' . Plugin::label_filename_for_order( $order );
 		?>
 		<?php if ( isset( $beast->barcode ) ) : ?>
 			<p>
@@ -85,8 +88,10 @@ class MetaBox {
 				<?php else : ?>
 					<?php echo esc_html( $beast->barcode ); ?>
 				<?php endif; ?>
-				<br>
-				<a target="_blank" href="<?php echo esc_url( wp_get_upload_dir()['baseurl'] . '/b-east/' . Plugin::label_filename_for_order( $order ) ); ?>"><?php esc_html_e( 'Show label', 'b-east' ); ?></a>
+				<?php if ( file_exists( $wp_upload['basedir'] . $path ) ) : ?>
+					<br>
+					<a target="_blank" href="<?php echo esc_url( $wp_upload['baseurl'] . $path ); ?>"><?php esc_html_e( 'Show label', 'b-east' ); ?></a>
+				<?php endif; ?>
 				<br>
 				<a href="<?php echo esc_url( BEAST_BASE_URL . '/shipments/' . $beast->id ); ?>" target="_blank">
 					<?php esc_html_e( 'Show on B-east', 'b-east' ); ?>
@@ -123,7 +128,7 @@ class MetaBox {
 						'label'   => __( 'Product', 'b-east' ),
 						'options' => array_combine(
 							array( '' ) + array_keys( $options ),
-							array( __( 'Standard', 'b-east' ) ) + array_column( $options, 'name' ),
+							array( __( 'Standard', 'b-east' ) ) + array_column( $options, 'name' )
 						),
 					)
 				);

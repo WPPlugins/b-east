@@ -4,9 +4,10 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit84338ba5f12ed3d2052d60e4ad89863c
+class ComposerStaticInit07863ac3a73dcb0935492db231176197
 {
     public static $classMap = array (
+        'Beast\\WooCommerce\\Autosync' => __DIR__ . '/../..' . '/includes/class-autosync.php',
         'Beast\\WooCommerce\\CreateShipment' => __DIR__ . '/../..' . '/includes/class-createshipment.php',
         'Beast\\WooCommerce\\Menu' => __DIR__ . '/../..' . '/includes/class-menu.php',
         'Beast\\WooCommerce\\MetaBox' => __DIR__ . '/../..' . '/includes/class-metabox.php',
@@ -21,7 +22,7 @@ class ComposerStaticInit84338ba5f12ed3d2052d60e4ad89863c
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit84338ba5f12ed3d2052d60e4ad89863c::$classMap;
+            $loader->classMap = ComposerStaticInit07863ac3a73dcb0935492db231176197::$classMap;
 
         }, null, ClassLoader::class);
     }

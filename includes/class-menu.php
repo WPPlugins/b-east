@@ -55,7 +55,7 @@ class Menu {
 			<h1><img src="<?php echo esc_url( $src ); ?>" width="160" height="50" alt="B-east"></h1>
 			<div style="display: grid;  grid-template-columns: repeat(2, 1fr);">
 				<div>
-				<?php settings_errors(); ?>
+					<?php settings_errors(); ?>
 					<form action="options.php" method="post">
 						<?php
 						settings_fields( 'b-east' );

@@ -95,8 +95,9 @@ class OrderList {
 		$beast_shipment = $order->get_meta( 'b-east' );
 
 		if ( isset( $beast_shipment->barcode ) ) {
-			$label_url = wp_get_upload_dir()['baseurl'] . '/b-east/' . Plugin::label_filename_for_order( $order );
-			$beast_url = BEAST_BASE_URL . '/shipments/' . $beast_shipment->id;
+			$label_path = '/b-east/' . Plugin::label_filename_for_order( $order );
+			$wp_upload  = wp_get_upload_dir();
+			$beast_url  = BEAST_BASE_URL . '/shipments/' . $beast_shipment->id;
 
 			if ( isset( $beast_shipment->carrier_barcode ) ) {
 				echo esc_html( $beast_shipment->carrier ) . ' &mdash; ' . esc_html( $beast_shipment->carrier_barcode ) . PHP_EOL;
@@ -105,8 +106,12 @@ class OrderList {
 			}
 
 			echo '<br>';
-			echo '<a target="_blank" href="' . esc_url( $label_url ) . '">' . esc_html__( 'Label', 'b-east' ) . '</a>' . PHP_EOL;
-			echo '|' . PHP_EOL;
+
+			if ( file_exists( $wp_upload['basedir'] . $label_path ) ) {
+				echo '<a target="_blank" href="' . esc_url( $wp_upload['baseurl'] . $label_path ) . '">' . esc_html__( 'Label', 'b-east' ) . '</a>' . PHP_EOL;
+				echo '|' . PHP_EOL;
+			}
+
 			echo '<a target="_blank" href="' . esc_url( $beast_url ) . '">' . esc_html__( 'B-east', 'b-east' ) . '</a>' . PHP_EOL;
 		} elseif ( isset( $beast_shipment->errors ) ) {
 			$errors = (array) $beast_shipment->errors;
