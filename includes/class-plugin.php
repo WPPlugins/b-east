@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.3.0';
+	public static $version = '0.3.1';
 
 	/**
 	 * Get singleton instance of plugin.

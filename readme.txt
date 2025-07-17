@@ -4,7 +4,7 @@ Tags: woocommerce, shipping
 Requires at least: 4.5
 Tested up to: 6.6
 Requires PHP: 5.6
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,7 +43,6 @@ Our plugin connects to third-party services. We use WooCommerce order data to cr
 * Added the ability to change the reference which is sent to B-east.
 * Added the ability to automatically send orders to B-east.
 * Added the ability to send orders to B-east without immediately requesting labels.
-
 
 = 0.2 =
 * Option to choose shipping product.

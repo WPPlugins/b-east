@@ -26,7 +26,7 @@ class Settings {
 	public function admin_init() {
 		register_setting( 'b-east', 'beast_apikey', array( 'sanitize_callback' => array( $this, 'sanitize_apikey' ) ) );
 		register_setting( 'b-east', 'beast_referencetemplate', array( 'default' => 'WooCommerce order #:order' ) );
-		register_setting( 'b-east', 'beast_requestlabel', array( 'default' => true ) );
+		register_setting( 'b-east', 'beast_requestlabel', array( 'default' => '1' ) );
 		register_setting( 'b-east', 'beast_autosync' );
 
 		add_settings_section(
