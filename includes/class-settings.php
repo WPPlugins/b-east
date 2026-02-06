@@ -28,6 +28,7 @@ class Settings {
 		register_setting( 'b-east', 'beast_referencetemplate', array( 'default' => 'WooCommerce order #:order' ) );
 		register_setting( 'b-east', 'beast_requestlabel', array( 'default' => '1' ) );
 		register_setting( 'b-east', 'beast_autosync' );
+		register_setting( 'b-east', 'beast_close_orders' );
 
 		add_settings_section(
 			'b-east',
@@ -66,6 +67,14 @@ class Settings {
 			'beast_autosync',
 			__( 'Autosync', 'b-east' ),
 			array( $this, 'autosync_callback' ),
+			'b-east',
+			'b-east'
+		);
+
+		add_settings_field(
+			'beast_close_orders',
+			__( 'Close orders', 'b-east' ),
+			array( $this, 'close_orders_callback' ),
 			'b-east',
 			'b-east'
 		);
@@ -129,6 +138,20 @@ class Settings {
 			<input name="beast_autosync" type="checkbox" id="beast_autosync" value="1" <?php checked( '1', get_option( 'beast_autosync' ) ); ?> />
 			<?php esc_html_e( 'Automatically synchronize new orders', 'b-east' ); ?>
 			<p class="description"><?php esc_html_e( 'Automatically send an order to B-east when it is paid.', 'b-east' ); ?></p>
+		</label>
+		<?php
+	}
+
+	/**
+	 * Autosync field callback.
+	 *
+	 * @return void
+	 */
+	public function close_orders_callback() {
+		?>
+		<label for="beast_close_orders">
+			<input name="beast_close_orders" type="checkbox" id="beast_close_orders" value="1" <?php checked( '1', get_option( 'beast_close_orders' ) ); ?> />
+			<?php esc_html_e( 'Close orders when a label is generated', 'b-east' ); ?>
 		</label>
 		<?php
 	}

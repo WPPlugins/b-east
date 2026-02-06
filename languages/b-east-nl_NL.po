@@ -26,7 +26,7 @@ msgstr "B-east instellingen"
 
 #: includes/class-menu.php:31
 #: includes/class-orderlist.php:115
-#: includes/class-settings.php:34
+#: includes/class-settings.php:35
 msgid "B-east"
 msgstr "B-east"
 
@@ -76,19 +76,19 @@ msgstr "Label"
 msgid "Set B-east options"
 msgstr "B-east opties instellen"
 
-#: includes/class-settings.php:41
+#: includes/class-settings.php:42
 msgid "API key"
 msgstr "API-sleutel"
 
-#: includes/class-settings.php:50
+#: includes/class-settings.php:51
 msgid "Reference template"
 msgstr "Sjabloon referentie"
 
-#: includes/class-settings.php:102
+#: includes/class-settings.php:111
 msgid "This template is used as an order reference in B-east. Use \":order\" as a placeholder for the order number."
 msgstr "Dit sjabloon wordt gebruikt voor de referentie in B-east. Gebruik \":order\" als een plaatsvervanger voor het ordernummer."
 
-#: includes/class-settings.php:153
+#: includes/class-settings.php:176
 msgid "Invalid api key"
 msgstr "Ongeldige API-sleutel"
 
@@ -112,26 +112,38 @@ msgstr "Integreer B-east met WooCommerce."
 msgid "B-east Netherlands B.V."
 msgstr "B-east Netherlands B.V."
 
-#: includes/class-settings.php:59
+#: includes/class-settings.php:60
 msgid "Request label"
 msgstr "Label aanvragen"
 
-#: includes/class-settings.php:115
+#: includes/class-settings.php:124
 msgid "Directly request a label"
 msgstr "Direct een label aanvragen"
 
-#: includes/class-settings.php:116
+#: includes/class-settings.php:125
 msgid "When an order is sent to B-east, directly request a label. The order immediately gets a barcode from the carrier, but cannot be modified anymore."
 msgstr "Als een order wordt verzonden naar B-east, direct een label aanvragen. De order krijgt direct een barcode van de vervoerder, maar kan niet meer aangepast worden."
 
-#: includes/class-settings.php:67
+#: includes/class-settings.php:68
 msgid "Autosync"
 msgstr "Autosync"
 
-#: includes/class-settings.php:130
+#: includes/class-settings.php:139
 msgid "Automatically synchronize new orders"
 msgstr "Nieuwe orders automatisch synchroniseren"
 
-#: includes/class-settings.php:131
+#: includes/class-settings.php:140
 msgid "Automatically send an order to B-east when it is paid."
 msgstr "Verstuur een order automatisch naar B-east zodra het betaald is."
+
+#: includes/class-autoclose.php:38
+msgid "Order shipped with B-east."
+msgstr "Order verzonden met B-east."
+
+#: includes/class-settings.php:76
+msgid "Close orders"
+msgstr "Sluit orders"
+
+#: includes/class-settings.php:154
+msgid "Close orders when a label is generated"
+msgstr "Sluit orders als er een label is gegenereerd"

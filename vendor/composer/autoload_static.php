@@ -7,6 +7,7 @@ namespace Composer\Autoload;
 class ComposerStaticInit07863ac3a73dcb0935492db231176197
 {
     public static $classMap = array (
+        'Beast\\WooCommerce\\AutoClose' => __DIR__ . '/../..' . '/includes/class-autoclose.php',
         'Beast\\WooCommerce\\Autosync' => __DIR__ . '/../..' . '/includes/class-autosync.php',
         'Beast\\WooCommerce\\CreateShipment' => __DIR__ . '/../..' . '/includes/class-createshipment.php',
         'Beast\\WooCommerce\\Menu' => __DIR__ . '/../..' . '/includes/class-menu.php',

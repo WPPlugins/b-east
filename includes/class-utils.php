@@ -23,7 +23,7 @@ final class Utils {
 	}
 
 	/**
-	 * Checks whether the current screen is WooCommerce orders. Becuase of the
+	 * Checks whether the current screen is WooCommerce orders. Because of the
 	 * introduction of [HPOS] can have two possible values.
 	 *
 	 * [HPOS]: <https://woocommerce.com/document/high-performance-order-storage/> "High-Performance Order Storage"

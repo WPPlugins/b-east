@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.3.1';
+	public static $version = '0.4.0';
 
 	/**
 	 * Get singleton instance of plugin.
@@ -51,6 +51,7 @@ class Plugin {
 	 * @return void
 	 */
 	public static function load() {
+		new AutoClose();
 		new Autosync();
 		new CreateShipment();
 		new Menu();
@@ -130,6 +131,8 @@ class Plugin {
 
 		WP_Filesystem();
 		$wp_filesystem->put_contents( $dirname . '/' . $filename, wp_remote_retrieve_body( $response ) );
+
+		do_action( 'beast_label_generated', $order );
 
 		return $beast_shipment->barcode;
 	}
