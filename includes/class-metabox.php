@@ -70,11 +70,14 @@ class MetaBox {
 	public function render_meta_box( $order_id_or_order ) {
 		$order = $order_id_or_order instanceof WC_Order ? $order_id_or_order : wc_get_order( $order_id_or_order );
 
-		$account = Plugin::get_account_info();
-		$options = isset( $account['authorized_countries'][ mb_strtolower( $order->get_shipping_country() ) ]['options'] )
-			? $account['authorized_countries'][ mb_strtolower( $order->get_shipping_country() ) ]['options']
+		$account             = Plugin::get_account_info();
+		$origin_country      = wc_get_base_location()['country'];
+		$destination_country = $order->get_shipping_country();
+		$products            = isset( $account['catalogue'][ $origin_country ][ $destination_country ] )
+			? $account['catalogue'][ $origin_country ][ $destination_country ]
 			: array();
-		$order   = \wc_get_order( $order );
+		$product_id          = (int) $order->get_meta( Plugin::META_PRODUCT_ID );
+		$order               = \wc_get_order( $order );
 
 		$beast = $order->get_meta( 'b-east' );
 
@@ -83,8 +86,15 @@ class MetaBox {
 		?>
 		<?php if ( isset( $beast->barcode ) ) : ?>
 			<p>
+				<?php if ( '' !== $product_id ) : ?>
+					<?php foreach ( $account['catalogue'][ wc_get_base_location()['country'] ][ $order->get_shipping_country() ] as $product ) : ?>
+						<?php if ( $product['id'] === $product_id ) : ?>
+							<?php echo esc_html( $product['name'] ); ?><br>
+						<?php endif; ?>
+					<?php endforeach; ?>
+				<?php endif ?>
 				<?php if ( isset( $beast->carrier_barcode ) ) : ?>
-					<?php echo esc_html( $beast->carrier ); ?> &mdash; <?php echo esc_html( $beast->carrier_barcode ); ?>
+					<?php echo esc_html( $beast->carrier_barcode ); ?>
 				<?php else : ?>
 					<?php echo esc_html( $beast->barcode ); ?>
 				<?php endif; ?>
@@ -123,13 +133,10 @@ class MetaBox {
 				<?php
 				woocommerce_wp_select(
 					array(
-						'id'      => Plugin::META_PRODUCT_CODE,
-						'value'   => $order->get_meta( Plugin::META_PRODUCT_CODE ),
+						'id'      => Plugin::META_PRODUCT_ID,
+						'value'   => $order->get_meta( Plugin::META_PRODUCT_ID ),
 						'label'   => __( 'Product', 'b-east' ),
-						'options' => array_combine(
-							array( '' ) + array_keys( $options ),
-							array( __( 'Standard', 'b-east' ) ) + array_column( $options, 'name' )
-						),
+						'options' => array_column( $products, 'name', 'id' ),
 					)
 				);
 				?>

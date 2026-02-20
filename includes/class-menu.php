@@ -79,21 +79,23 @@ class Menu {
 						</h2>
 						<hr>
 						<table>
-							<?php foreach ( $account['authorized_countries'] as $country => $prices ) : ?>
-								<tr>
-									<td colspan="2">
-										<h3><?php echo esc_html( \Locale::getDisplayRegion( '-' . $country, get_locale() ) ); ?></h3>
-									</td>
-								</tr>
-								<tr>
-									<td><?php esc_html_e( 'Standard', 'b-east' ); ?></td>
-									<td style="text-align: right; font-variant-numeric: tabular-nums;">&euro; <?php echo esc_html( number_format_i18n( $prices['tariff'], 2 ) ); ?></td>
-								</tr>
-								<?php foreach ( $prices['options'] as $option_id => $option ) : ?>
+							<?php foreach ( $account['catalogue'] as $origin_country => $destinations ) : ?>
+								<?php foreach ( $destinations as $destination_country => $products ) : ?>
 									<tr>
-										<td><?php echo esc_html( $option['name'] ); ?></td>
-										<td style="text-align: right; font-variant-numeric: tabular-nums; padding-left: 1rem">&plus; &euro; <?php echo esc_html( number_format_i18n( $option['surcharge'], 2 ) ); ?></td>
+										<td colspan="2">
+											<h3>
+												<?php echo esc_html( Plugin::country_code_to_country_name( $origin_country ) ); ?>
+												&rightarrow;
+												<?php echo esc_html( Plugin::country_code_to_country_name( $destination_country ) ); ?>
+											</h3>
+										</td>
 									</tr>
+									<?php foreach ( $products as $product ) : ?>
+										<tr>
+											<td><?php echo esc_html( $product['name'] ); ?></td>
+											<td style="text-align: right; font-variant-numeric: tabular-nums;">&euro; <?php echo esc_html( number_format_i18n( $product['tariff'], 2 ) ); ?></td>
+										</tr>
+									<?php endforeach; ?>
 								<?php endforeach; ?>
 							<?php endforeach; ?>
 						</table>

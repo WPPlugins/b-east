@@ -43,9 +43,9 @@ class CreateShipment {
 			$order->save();
 		}
 
-		$product_id = isset( $_POST[ Plugin::META_PRODUCT_CODE ] ) ? (int) $_POST[ Plugin::META_PRODUCT_CODE ] : null;
+		$product_id = isset( $_POST[ Plugin::META_PRODUCT_ID ] ) ? (int) $_POST[ Plugin::META_PRODUCT_ID ] : null;
 		if ( $product_id ) {
-			$order->update_meta_data( Plugin::META_PRODUCT_CODE, $product_id );
+			$order->update_meta_data( Plugin::META_PRODUCT_ID, $product_id );
 			$order->save();
 		}
 

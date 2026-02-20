@@ -11,7 +11,7 @@ jQuery(function ($) {
 			action: "beast_create_shipment",
 			post_id: woocommerce_admin_meta_boxes.post_id,
 			_beast_num_colli: $("#_beast_num_colli").val(),
-			_beast_product_code: $("#_beast_product_code").val(),
+			_beast_product_id: $("#_beast_product_id").val(),
 		};
 
 		$.post(url, data).then(function () {

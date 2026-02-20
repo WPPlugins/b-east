@@ -1,9 +1,0 @@
-{
-  "name": "b-east/woocommerce",
-  "autoload": {
-    "classmap": [
-      "includes"
-    ]
-  },
-  "require": {}
-}

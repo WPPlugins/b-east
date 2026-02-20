@@ -7,6 +7,8 @@
 
 namespace Beast\WooCommerce;
 
+use setasign\Fpdi\Fpdi;
+
 /**
  * Order list class.
  */
@@ -90,29 +92,48 @@ class OrderList {
 			return;
 		}
 
+		$account = Plugin::get_account_info();
+
 		$order = $order_or_order_id instanceof \WC_Order ? $order_or_order_id : wc_get_order( $order_or_order_id );
 
 		$beast_shipment = $order->get_meta( 'b-east' );
 
+		$product_id = (int) $order->get_meta( Plugin::META_PRODUCT_ID );
+
+		if ( '' !== $product_id ) {
+			foreach ( $account['catalogue'][ wc_get_base_location()['country'] ][ $order->get_shipping_country() ] as $product ) {
+				if ( $product['id'] === $product_id ) {
+					echo '<p style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="' . esc_attr( $product['name'] ) . '">';
+					echo esc_html( $product['name'] );
+					echo '</p>';
+				}
+			}
+		}
+
 		if ( isset( $beast_shipment->barcode ) ) {
+			echo '<p style="display: flex; align-items:center; gap: .5rem">';
+
 			$label_path = '/b-east/' . Plugin::label_filename_for_order( $order );
 			$wp_upload  = wp_get_upload_dir();
 			$beast_url  = BEAST_BASE_URL . '/shipments/' . $beast_shipment->id;
 
 			if ( isset( $beast_shipment->carrier_barcode ) ) {
-				echo esc_html( $beast_shipment->carrier ) . ' &mdash; ' . esc_html( $beast_shipment->carrier_barcode ) . PHP_EOL;
+				echo esc_html( $beast_shipment->carrier_barcode );
 			} else {
 				echo esc_html( $beast_shipment->barcode );
 			}
 
-			echo '<br>';
-
 			if ( file_exists( $wp_upload['basedir'] . $label_path ) ) {
-				echo '<a target="_blank" href="' . esc_url( $wp_upload['baseurl'] . $label_path ) . '">' . esc_html__( 'Label', 'b-east' ) . '</a>' . PHP_EOL;
-				echo '|' . PHP_EOL;
+				echo '<a target="_blank" href="' . esc_url( $wp_upload['baseurl'] . $label_path ) . '">';
+				echo '<span class="dashicons dashicons-printer help-tip" data-tooltip title="' . esc_attr__( 'Print label', 'b-east' ) . '"></span>';
+				echo '</a>';
 			}
 
-			echo '<a target="_blank" href="' . esc_url( $beast_url ) . '">' . esc_html__( 'B-east', 'b-east' ) . '</a>' . PHP_EOL;
+			echo '<a target="_blank" href="' . esc_url( $beast_url ) . '">';
+			echo '<span class="dashicons dashicons-external help-tip" data-tooltip title="' . esc_attr__( 'Open shipment in B-east', 'b-east' ) . '"></span>';
+			echo '</a>';
+
+			echo '</p>';
 		} elseif ( isset( $beast_shipment->errors ) ) {
 			$errors = (array) $beast_shipment->errors;
 			$errors = array_merge( ...array_values( $errors ) );
@@ -128,8 +149,9 @@ class OrderList {
 	 * @return array
 	 */
 	public function add_bulk_actions( $actions ) {
-		$actions['to_beast']      = __( 'Send to B-east', 'b-east' );
-		$actions['beast_options'] = __( 'Set B-east options', 'b-east' );
+		$actions['beast_options'] = '[B-east] ' . __( 'Select product', 'b-east' );
+		$actions['to_beast']      = '[B-east] ' . __( 'Request label', 'b-east' );
+		$actions['beast_print']   = '[B-east] ' . __( 'Print labels', 'b-east' );
 
 		return $actions;
 	}
@@ -147,28 +169,58 @@ class OrderList {
 			foreach ( $items as $order_id ) {
 				$order = wc_get_order( $order_id );
 
-				$barcode = Plugin::create_shipment( $order->get_id(), $order );
+				Plugin::create_shipment( $order->get_id(), $order );
 			}
 		} elseif ( 'beast_options' === $doaction ) {
-			foreach ( $items as $order_id ) {
-				$account = Plugin::get_account_info();
-				$order   = wc_get_order( $order_id );
+			$num_colli = isset( $_REQUEST['beast_num_colli'] ) ? (int) $_REQUEST['beast_num_colli'] : null;
 
-				$num_colli = isset( $_REQUEST['beast_num_colli'] ) ? (int) $_REQUEST['beast_num_colli'] : null;
+			foreach ( $items as $order_id ) {
+				$order = wc_get_order( $order_id );
+
 				if ( $num_colli ) {
 					$order->update_meta_data( Plugin::META_NUM_COLLI, $num_colli );
 					$order->save();
 				}
 
-				if ( array_key_exists( mb_strtolower( $order->get_shipping_country() ), $_REQUEST['beast_product_id'] ) ) {
-					$product_id = (int) $_REQUEST['beast_product_id'][ mb_strtolower( $order->get_shipping_country() ) ];
+				if ( isset( $_REQUEST['beast_product_id'][ $order->get_shipping_country() ] ) ) {
+					$product_id = (int) $_REQUEST['beast_product_id'][ $order->get_shipping_country() ];
 
 					if ( $product_id ) {
-						$order->update_meta_data( Plugin::META_PRODUCT_CODE, $product_id );
+						$order->update_meta_data( Plugin::META_PRODUCT_ID, $product_id );
 						$order->save();
 					}
 				}
 			}
+		} elseif ( 'beast_print' === $doaction ) {
+			$label_paths = array_map(
+				function ( $order_id ) {
+					$order = wc_get_order( $order_id );
+
+					if ( false === is_object( $order->get_meta( 'b-east' ) ) ) {
+							Plugin::create_shipment( $order_id, $order );
+					}
+
+					return Plugin::label_filename_for_order( $order );
+				},
+				$items
+			);
+
+			$fpdi       = new Fpdi();
+			$upload_dir = wp_upload_dir()['basedir'] . '/b-east';
+
+			foreach ( $label_paths as $label_path ) {
+				$page_count = $fpdi->setSourceFile( $upload_dir . DIRECTORY_SEPARATOR . $label_path );
+				for ( $page_no = 1; $page_no <= $page_count; $page_no++ ) {
+					$page_id = $fpdi->importPage( $page_no );
+					$sizing  = $fpdi->getTemplatesize( $page_id );
+					$fpdi->AddPage( $sizing['orientation'], $sizing );
+					$fpdi->useImportedPage( $page_id );
+				}
+			}
+
+			$fpdi->Output();
+
+			exit;
 		}
 
 		return $sendback;
@@ -182,7 +234,12 @@ class OrderList {
 			return;
 		}
 
-		$account = Plugin::get_account_info();
+		$account       = Plugin::get_account_info();
+		$base_location = wc_get_base_location()['country'];
+
+		if ( empty( $account['catalogue'][ $base_location ] ) ) {
+			return;
+		}
 		?>
 		<div id="beast-options-modal" style="display:none">
 			<form>
@@ -200,18 +257,17 @@ class OrderList {
 							<hr>
 						</td>
 					</tr>
-					<?php foreach ( $account['authorized_countries'] as $country => $prices ) : ?>
+					<?php foreach ( $account['catalogue'][ $base_location ] as $country => $products ) : ?>
 						<tr>
 							<th scope="row">
 								<label for="product-<?php echo esc_attr( $country ); ?>">
-									<?php echo esc_html( \Locale::getDisplayRegion( '-' . $country, get_locale() ) ); ?>
+									<?php echo esc_html( Plugin::country_code_to_country_name( $country ) ); ?>
 								</label>
 							</th>
 							<td>
 								<select name="beast_product_id[<?php echo esc_attr( $country ); ?>]" id="product-<?php echo esc_attr( $country ); ?>" style="width:100%">
-									<option value=""><?php esc_html_e( 'Standard', 'b-east' ); ?></option>
-									<?php foreach ( $prices['options'] as $option_id => $option ) : ?>
-										<option value="<?php echo esc_attr( $option_id ); ?>"><?php echo esc_html( $option['name'] ); ?></option>
+									<?php foreach ( $products as $product ) : ?>
+										<option value="<?php echo esc_attr( $product['id'] ); ?>"><?php echo esc_html( $product['name'] ); ?></option>
 									<?php endforeach; ?>
 								</select>
 							</td>

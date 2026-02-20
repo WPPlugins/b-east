@@ -16,7 +16,7 @@ class Plugin {
 
 	const META_NUM_COLLI = '_beast_num_colli';
 
-	const META_PRODUCT_CODE = '_beast_product_code';
+	const META_PRODUCT_ID = '_beast_product_id';
 
 	/**
 	 * Undocumented variable
@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.4.0';
+	public static $version = '0.5.0';
 
 	/**
 	 * Get singleton instance of plugin.
@@ -89,7 +89,7 @@ class Plugin {
 			'collo'            => $order->get_meta( self::META_NUM_COLLI ) ? $order->get_meta( self::META_NUM_COLLI ) : 1,
 			'source'           => 'woocommerce',
 			'source_reference' => $order->get_id(),
-			'product_code'     => $order->get_meta( self::META_PRODUCT_CODE ),
+			'product_id'       => $order->get_meta( self::META_PRODUCT_ID ),
 			'request_label'    => $request_label,
 		);
 
@@ -157,7 +157,7 @@ class Plugin {
 	 * @return array
 	 */
 	public static function get_account_info() {
-		$transient = 'beast_account_info';
+		$transient = 'beast_account_info-' . static::$version;
 
 		$team = get_transient( $transient );
 		if ( ! $team ) {
@@ -166,13 +166,50 @@ class Plugin {
 				'Accept'        => 'application/json',
 			);
 
-			$url      = BEAST_API_BASE_URL . '/me';
-			$response = wp_remote_get( $url, compact( 'headers' ) );
-			$team     = json_decode( wp_remote_retrieve_body( $response ), true );
+			$url           = BEAST_API_BASE_URL . '/me';
+			$response      = wp_remote_get( $url, compact( 'headers' ) );
+			$response_code = wp_remote_retrieve_response_code( $response );
+			$team          = json_decode( wp_remote_retrieve_body( $response ), true );
+
+			if ( 200 !== $response_code ) {
+				return false;
+			}
+
+			$url               = BEAST_API_BASE_URL . '/products';
+			$response          = wp_remote_get( $url, compact( 'headers' ) );
+			$team['catalogue'] = array_reduce(
+				json_decode( wp_remote_retrieve_body( $response ), true ),
+				function ( $carry, $item ) {
+					if ( isset( $carry[ $item['origin_country'] ][ $item['destination_country'] ] ) ) {
+						array_push( $carry[ $item['origin_country'] ][ $item['destination_country'] ], $item );
+					} else {
+						$carry[ $item['origin_country'] ][ $item['destination_country'] ] = array( $item );
+					}
+
+					return $carry;
+				},
+				array()
+			);
 
 			set_transient( $transient, $team, 12 * HOUR_IN_SECONDS );
 		}
 
 		return $team;
+	}
+
+	/**
+	 * Convert a ISO country code to the country's full name in the users locale.
+	 *
+	 * @param string $country_code The ISO country code to get the name for.
+	 * @return string The name of the country in the user's locale.
+	 */
+	public static function country_code_to_country_name( $country_code ) {
+		$country_code = strtoupper( $country_code );
+
+		if ( false === extension_loaded( 'intl' ) ) {
+			return $country_code;
+		}
+
+		return \Locale::getDisplayRegion( '-' . $country_code, determine_locale() );
 	}
 }

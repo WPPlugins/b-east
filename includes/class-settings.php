@@ -173,7 +173,7 @@ class Settings {
 		$response_code = wp_remote_retrieve_response_code( $response );
 
 		if ( 401 === $response_code ) {
-			add_settings_error( 'beast_apikey', 'invalid', __( 'Invalid api key', 'b-east' ) );
+			add_settings_error( 'beast_apikey', 'invalid', __( 'Invalid API key', 'b-east' ) );
 		}
 
 		return $apikey;
@@ -187,7 +187,7 @@ class Settings {
 	 */
 	public function invalidate_transient( $option ) {
 		if ( 'beast_apikey' === $option ) {
-			delete_transient( 'beast_account_info' );
+			delete_transient( 'beast_account_info-' . Plugin::$version );
 		}
 	}
 }
