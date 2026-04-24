@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.5.0';
+	public static $version = '0.5.1';
 
 	/**
 	 * Get singleton instance of plugin.
@@ -85,7 +85,7 @@ class Plugin {
 			'country'          => strtolower( $order->get_shipping_country() ),
 			'email_address'    => $order->get_billing_email(),
 			'phone_number'     => $order->get_billing_phone(),
-			'reference'        => str_replace( ':order', $order->get_id(), get_option( 'beast_referencetemplate' ) ),
+			'reference'        => str_replace( ':order', $order->get_order_number(), get_option( 'beast_referencetemplate' ) ),
 			'collo'            => $order->get_meta( self::META_NUM_COLLI ) ? $order->get_meta( self::META_NUM_COLLI ) : 1,
 			'source'           => 'woocommerce',
 			'source_reference' => $order->get_id(),
