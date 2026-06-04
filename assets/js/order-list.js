@@ -48,11 +48,39 @@ jQuery(function ($) {
 			});
 	}
 
+	function openPrintInNewTab() {
+		var $form = $("#posts-filter, #wc-orders-filter");
+		var topAction = $("#bulk-action-selector-top").val();
+		var bottomAction = $("#bulk-action-selector-bottom").val();
+
+		if (topAction === "beast_print" || bottomAction === "beast_print") {
+			$form.attr("target", "_blank");
+			reloadWhenTabReturns();
+		} else {
+			$form.removeAttr("target");
+		}
+	}
+
+	function reloadWhenTabReturns() {
+		var onVisibilityChange = function () {
+			if (document.hidden) {
+				return;
+			}
+
+			document.removeEventListener("visibilitychange", onVisibilityChange);
+			window.location.reload();
+		};
+
+		document.addEventListener("visibilitychange", onVisibilityChange);
+	}
+
 	function init() {
 		$("#bulk-action-selector-top, #bulk-action-selector-bottom").on(
 			"click",
 			askForMore
 		);
+
+		$("#posts-filter, #wc-orders-filter").on("submit", openPrintInNewTab);
 	}
 
 	init();

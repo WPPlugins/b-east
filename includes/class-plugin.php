@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.5.1';
+	public static $version = '0.6.0';
 
 	/**
 	 * Get singleton instance of plugin.
@@ -51,6 +51,8 @@ class Plugin {
 	 * @return void
 	 */
 	public static function load() {
+        static::conf();
+
 		new AutoClose();
 		new Autosync();
 		new CreateShipment();
@@ -59,6 +61,18 @@ class Plugin {
 		new OrderList();
 		new Settings();
 		new Translations();
+	}
+
+    /**
+     * Set a default value for B-east's base URL if not already configured in `wp-config.php`.
+     *
+     * @return void
+     */
+	protected static function conf() {
+		if ( ! defined( 'BEAST_BASE_URL' ) ) {
+            define( 'BEAST_BASE_URL', 'https://app.b-east.nl' );
+            define( 'BEAST_API_BASE_URL', 'https://app.b-east.nl/api' );
+        }
 	}
 
 	/**

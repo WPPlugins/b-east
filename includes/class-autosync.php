@@ -32,6 +32,28 @@ class Autosync {
 
 		$order = wc_get_order( $order_id );
 
+		if ( $this->is_local_pickup( $order ) ) {
+			return;
+		}
+
 		Plugin::create_shipment( $order_id, $order );
+	}
+
+	/**
+	 * Check whether the order is to be picked up locally rather than shipped.
+	 *
+	 * @param \WC_Order $order Order.
+	 * @return bool
+	 */
+	protected function is_local_pickup( $order ) {
+		$pickup_method_ids = array( 'local_pickup', 'pickup_location' );
+
+		foreach ( $order->get_shipping_methods() as $shipping_method ) {
+			if ( in_array( $shipping_method->get_method_id(), $pickup_method_ids, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 }
