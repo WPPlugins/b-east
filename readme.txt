@@ -4,7 +4,7 @@ Tags: woocommerce, shipping
 Requires at least: 6.4
 Tested up to: 7.0
 Requires PHP: 7.0
-Stable tag: 0.6.0
+Stable tag: 0.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,12 @@ Contact B-east customer support at info@b-east.nl.
 Our plugin connects to third-party services. We use WooCommerce order data to create a shipping label via B-east's API. More information can be found at https://app.b-east.nl/privacy-policy.
 
 == Changelog ==
+
+= 0.6 =
+* Update the B-east corporate identity.
+* Skip autosync for local pickup worders.
+* Printing labels in bulk now opens in a new tab.
+* Send logical order numbers to B-east instead of internal order IDs.
 
 = 0.5 =
 * Added a feature to print labels in bulk from the order list.

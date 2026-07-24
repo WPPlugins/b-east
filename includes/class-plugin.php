@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.6.0';
+	public static $version = '0.6.1';
 
 	/**
 	 * Get singleton instance of plugin.
@@ -51,7 +51,7 @@ class Plugin {
 	 * @return void
 	 */
 	public static function load() {
-        static::conf();
+		static::conf();
 
 		new AutoClose();
 		new Autosync();
@@ -63,16 +63,16 @@ class Plugin {
 		new Translations();
 	}
 
-    /**
-     * Set a default value for B-east's base URL if not already configured in `wp-config.php`.
-     *
-     * @return void
-     */
+	/**
+	 * Set a default value for B-east's base URL if not already configured in `wp-config.php`.
+	 *
+	 * @return void
+	 */
 	protected static function conf() {
 		if ( ! defined( 'BEAST_BASE_URL' ) ) {
-            define( 'BEAST_BASE_URL', 'https://app.b-east.nl' );
-            define( 'BEAST_API_BASE_URL', 'https://app.b-east.nl/api' );
-        }
+			define( 'BEAST_BASE_URL', 'https://app.b-east.nl' );
+			define( 'BEAST_API_BASE_URL', 'https://app.b-east.nl/api' );
+		}
 	}
 
 	/**
@@ -121,7 +121,15 @@ class Plugin {
 		$order->update_meta_data( 'b-east', $beast_shipment );
 		$order->save();
 
-		if ( ! isset( $beast_shipment->barcode ) || ! $request_label ) {
+		// If the shipment has no barcode something went wrong.
+		if ( ! isset( $beast_shipment->barcode ) ) {
+			return;
+		}
+
+		do_action( 'beast_label_generated', $order );
+
+		// If we don't store labels we're done here.
+		if ( ! $request_label ) {
 			return;
 		}
 
@@ -145,10 +153,6 @@ class Plugin {
 
 		WP_Filesystem();
 		$wp_filesystem->put_contents( $dirname . '/' . $filename, wp_remote_retrieve_body( $response ) );
-
-		do_action( 'beast_label_generated', $order );
-
-		return $beast_shipment->barcode;
 	}
 
 	/**

@@ -100,7 +100,7 @@ class OrderList {
 
 		$product_id = (int) $order->get_meta( Plugin::META_PRODUCT_ID );
 
-		if ( '' !== $product_id ) {
+		if ( '' !== $product_id && isset( $account['catalogue'][ wc_get_base_location()['country'] ][ $order->get_shipping_country() ] ) ) {
 			foreach ( $account['catalogue'][ wc_get_base_location()['country'] ][ $order->get_shipping_country() ] as $product ) {
 				if ( $product['id'] === $product_id ) {
 					echo '<p style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="' . esc_attr( $product['name'] ) . '">';
@@ -197,7 +197,7 @@ class OrderList {
 					$order = wc_get_order( $order_id );
 
 					if ( false === is_object( $order->get_meta( 'b-east' ) ) ) {
-							Plugin::create_shipment( $order_id, $order );
+						Plugin::create_shipment( $order_id, $order );
 					}
 
 					return Plugin::label_filename_for_order( $order );
