@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.6.1';
+	public static $version = '0.7.0';
 
 	/**
 	 * Get singleton instance of plugin.
@@ -83,8 +83,6 @@ class Plugin {
 	 * @return void
 	 */
 	public static function create_shipment( $order_id, $order ) {
-		global $wp_filesystem;
-
 		$request_label = '1' === get_option( 'beast_requestlabel' );
 
 		$body = array(
@@ -133,6 +131,65 @@ class Plugin {
 			return;
 		}
 
+		self::download_label( $order );
+	}
+
+	/**
+	 * Load fresh shipment information from B-east and store it on the order.
+	 *
+	 * @param WC_Order $order The Order.
+	 * @return bool Whether the shipment information was updated.
+	 */
+	public static function refresh_shipment( WC_Order $order ) {
+		$beast_shipment = $order->get_meta( 'b-east' );
+
+		if ( ! isset( $beast_shipment->id ) ) {
+			return false;
+		}
+
+		$url      = BEAST_API_BASE_URL . '/shipments/' . $beast_shipment->id;
+		$headers  = array(
+			'Authorization' => 'Bearer ' . get_option( 'beast_apikey' ),
+			'Accept'        => 'application/json',
+		);
+		$response = wp_remote_get( $url, compact( 'headers' ) );
+
+		if ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
+			return false;
+		}
+
+		$fresh_shipment = json_decode( wp_remote_retrieve_body( $response ) );
+
+		if ( ! isset( $fresh_shipment->barcode ) ) {
+			return false;
+		}
+
+		$order->update_meta_data( 'b-east', $fresh_shipment );
+		$order->save();
+
+		// Fetch the label as well if we store labels and don't have this one yet.
+		if ( '1' === get_option( 'beast_requestlabel' ) && ! self::label_exists_for_order( $order ) ) {
+			self::download_label( $order );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Download the order's label from B-east into the uploads directory.
+	 *
+	 * @param WC_Order $order The Order.
+	 * @return void
+	 */
+	protected static function download_label( WC_Order $order ) {
+		global $wp_filesystem;
+
+		$beast_shipment = $order->get_meta( 'b-east' );
+
+		if ( ! isset( $beast_shipment->id ) ) {
+			return;
+		}
+
 		$url      = BEAST_API_BASE_URL . '/shipments/' . $beast_shipment->id . '/label';
 		$headers  = array(
 			'Authorization' => 'Bearer ' . get_option( 'beast_apikey' ),
@@ -142,17 +199,35 @@ class Plugin {
 
 		$upload_dir = wp_upload_dir();
 
-		if ( ! empty( $upload_dir['basedir'] ) ) {
-			$dirname = $upload_dir['basedir'] . '/b-east';
-			if ( ! file_exists( $dirname ) ) {
-				wp_mkdir_p( $dirname );
-			}
+		if ( empty( $upload_dir['basedir'] ) ) {
+			return;
+		}
+
+		$dirname = $upload_dir['basedir'] . '/b-east';
+		if ( ! file_exists( $dirname ) ) {
+			wp_mkdir_p( $dirname );
 		}
 
 		$filename = self::label_filename_for_order( $order );
 
 		WP_Filesystem();
 		$wp_filesystem->put_contents( $dirname . '/' . $filename, wp_remote_retrieve_body( $response ) );
+	}
+
+	/**
+	 * Check whether the order's label is stored in the uploads directory.
+	 *
+	 * @param WC_Order $order The Order.
+	 * @return bool
+	 */
+	public static function label_exists_for_order( WC_Order $order ) {
+		$filename = self::label_filename_for_order( $order );
+
+		if ( '' === $filename ) {
+			return false;
+		}
+
+		return file_exists( wp_get_upload_dir()['basedir'] . '/b-east/' . $filename );
 	}
 
 	/**

@@ -3,7 +3,7 @@
         'name' => 'b-east/woocommerce',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'ef6f909d4a14222609851d43693fb25194858f75',
+        'reference' => 'e51f11a37837409781628e377ac1adcb17e335e1',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'b-east/woocommerce' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'ef6f909d4a14222609851d43693fb25194858f75',
+            'reference' => 'e51f11a37837409781628e377ac1adcb17e335e1',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

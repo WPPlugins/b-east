@@ -7,6 +7,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "POT-Creation-Date: 2026-02-19T13:05:34+00:00\n"
 "PO-Revision-Date: 2026-02-19T13:05:34+00:00\n"
 "Language: nl\n"
@@ -139,3 +140,23 @@ msgstr "Kies product"
 #: includes/class-orderlist.php:154
 msgid "Print labels"
 msgstr "Print labels"
+
+#: includes/class-orderlist.php:156
+msgid "Refresh shipment info"
+msgstr "Zendinggegevens verversen"
+
+#. translators: %d: number of orders.
+#: includes/class-orderlist.php:265
+#, php-format
+msgid "Loaded fresh shipment information for %d order."
+msgid_plural "Loaded fresh shipment information for %d orders."
+msgstr[0] "Zendinggegevens van %d order opnieuw opgehaald."
+msgstr[1] "Zendinggegevens van %d orders opnieuw opgehaald."
+
+#. translators: %d: number of orders.
+#: includes/class-orderlist.php:272
+#, php-format
+msgid "%d order has no shipment in B-east yet."
+msgid_plural "%d orders have no shipment in B-east yet."
+msgstr[0] "%d order heeft nog geen zending in B-east."
+msgstr[1] "%d orders hebben nog geen zending in B-east."

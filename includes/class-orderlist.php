@@ -22,6 +22,7 @@ class OrderList {
 	public function __construct() {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 		add_action( 'admin_footer', array( $this, 'add_options_modal_to_footer' ) );
+		add_action( 'admin_notices', array( $this, 'show_refresh_notice' ) );
 
 		if ( Utils::hpos_is_enabled() ) {
 			add_filter( 'manage_woocommerce_page_wc-orders_columns', array( $this, 'add_beast_column' ) );
@@ -152,6 +153,7 @@ class OrderList {
 		$actions['beast_options'] = '[B-east] ' . __( 'Select product', 'b-east' );
 		$actions['to_beast']      = '[B-east] ' . __( 'Request label', 'b-east' );
 		$actions['beast_print']   = '[B-east] ' . __( 'Print labels', 'b-east' );
+		$actions['beast_refresh'] = '[B-east] ' . __( 'Refresh shipment info', 'b-east' );
 
 		return $actions;
 	}
@@ -221,9 +223,62 @@ class OrderList {
 			$fpdi->Output();
 
 			exit;
+		} elseif ( 'beast_refresh' === $doaction ) {
+			$refreshed = 0;
+
+			foreach ( $items as $order_id ) {
+				$order = wc_get_order( $order_id );
+
+				if ( $order && Plugin::refresh_shipment( $order ) ) {
+					++$refreshed;
+				}
+			}
+
+			$sendback = add_query_arg(
+				array(
+					'beast_refreshed' => $refreshed,
+					'beast_selected'  => count( $items ),
+				),
+				$sendback
+			);
 		}
 
 		return $sendback;
+	}
+
+	/**
+	 * Report the result of the 'Refresh shipment info' bulk action.
+	 *
+	 * @return void
+	 */
+	public function show_refresh_notice() {
+		if ( ! Utils::current_screen_is_orders() || ! isset( $_REQUEST['beast_refreshed'] ) ) {
+			return;
+		}
+
+		$refreshed = (int) $_REQUEST['beast_refreshed'];
+		$selected  = isset( $_REQUEST['beast_selected'] ) ? (int) $_REQUEST['beast_selected'] : $refreshed;
+		$skipped   = max( 0, $selected - $refreshed );
+
+		$message = sprintf(
+			/* translators: %d: number of orders. */
+			_n( 'Loaded fresh shipment information for %d order.', 'Loaded fresh shipment information for %d orders.', $refreshed, 'b-east' ),
+			$refreshed
+		);
+
+		if ( $skipped ) {
+			$message .= ' ' . sprintf(
+				/* translators: %d: number of orders. */
+				_n( '%d order has no shipment in B-east yet.', '%d orders have no shipment in B-east yet.', $skipped, 'b-east' ),
+				$skipped
+			);
+		}
+
+		printf(
+			'<div class="notice notice-%s is-dismissible"><p>%s</p></div>',
+			$skipped ? 'warning' : 'success',
+			esc_html( $message )
+		);
 	}
 
 	/**
