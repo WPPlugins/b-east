@@ -4,13 +4,14 @@
  * Plugin Name:      B-east for WooCommerce
  * Plugin URI:       https://app.b-east.nl/login
  * Description:      Integrate B-east shipping method with WooCommerce.
- * Version:          0.7.0
+ * Version:          0.8.0
  * Author:           B-east Netherlands B.V.
  * License:          GPLv2 or later
  * License URI:      https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:      b-east
  * Domain Path:      /languages
  * Requires Plugins: woocommerce
+ * WC requires at least: 9.9
  *
  * @package         beast
  */

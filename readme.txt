@@ -2,9 +2,9 @@
 Contributors: zachtwaarcas
 Tags: woocommerce, shipping
 Requires at least: 6.4
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 0.7.0
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,9 @@ Contact B-east customer support at info@b-east.nl.
 Our plugin connects to third-party services. We use WooCommerce order data to create a shipping label via B-east's API. More information can be found at https://app.b-east.nl/privacy-policy.
 
 == Changelog ==
+
+= 0.8 =
+* Check whether the order contains items that need shipping before auto-syncing.
 
 = 0.7 =
 * Added a bulk action to fetch fresh shipment data from B-east.

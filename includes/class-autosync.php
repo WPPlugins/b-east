@@ -36,6 +36,10 @@ class Autosync {
 			return;
 		}
 
+		if ( ! $order->needs_shipping() ) {
+			return;
+		}
+
 		Plugin::create_shipment( $order_id, $order );
 	}
 
