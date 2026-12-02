@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.8.0';
+	public static $version = '0.9.0';
 
 	/**
 	 * Get singleton instance of plugin.
@@ -105,6 +105,11 @@ class Plugin {
 			'request_label'    => $request_label,
 		);
 
+		$items = self::shipment_items( $order );
+		if ( ! empty( $items ) ) {
+			$body['items'] = $items;
+		}
+
 		$url      = BEAST_API_BASE_URL . '/shipments';
 		$headers  = array(
 			'Authorization' => 'Bearer ' . get_option( 'beast_apikey' ),
@@ -132,6 +137,68 @@ class Plugin {
 		}
 
 		self::download_label( $order );
+	}
+
+	/**
+	 * Build the shipment's `items` from the order's line items.
+	 *
+	 * Virtual products and fully refunded lines are left out, as they aren't
+	 * in the parcel.
+	 *
+	 * @param WC_Order $order The Order.
+	 * @return array[]
+	 */
+	protected static function shipment_items( WC_Order $order ) {
+		$items = array();
+
+		foreach ( $order->get_items() as $item ) {
+			$quantity = $item->get_quantity() + $order->get_qty_refunded_for_item( $item->get_id() );
+
+			if ( $quantity < 1 ) {
+				continue;
+			}
+
+			$product = $item->get_product();
+
+			if ( $product && $product->is_virtual() ) {
+				continue;
+			}
+
+			$title = wp_strip_all_tags( $item->get_name() );
+			if ( '' === $title && $product ) {
+				$title = wp_strip_all_tags( $product->get_name() );
+			}
+
+			$shipment_item = array(
+				'title'    => mb_substr( $title, 0, 255 ),
+				'quantity' => $quantity,
+			);
+
+			$sku = $product ? $product->get_sku() : '';
+			if ( '' !== $sku ) {
+				$shipment_item['sku'] = mb_substr( $sku, 0, 255 );
+			}
+
+			// B-east expects the value of a single piece in euros, excluding tax.
+			if ( 'EUR' === $order->get_currency() ) {
+				$shipment_item['value'] = max( 0, round( (float) $order->get_item_total( $item, false, false ), 2 ) );
+			}
+
+			/**
+			 * Filter a single item sent to B-east. Return a falsy value to leave it out.
+			 *
+			 * @param array                  $shipment_item The item as sent to B-east.
+			 * @param \WC_Order_Item_Product $item          The order line item.
+			 * @param WC_Order               $order         The order.
+			 */
+			$shipment_item = apply_filters( 'beast_shipment_item', $shipment_item, $item, $order );
+
+			if ( $shipment_item ) {
+				$items[] = $shipment_item;
+			}
+		}
+
+		return $items;
 	}
 
 	/**
