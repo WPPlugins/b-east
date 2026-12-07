@@ -13,6 +13,7 @@ return array(
     'Beast\\WooCommerce\\MetaBox' => $baseDir . '/includes/class-metabox.php',
     'Beast\\WooCommerce\\OrderList' => $baseDir . '/includes/class-orderlist.php',
     'Beast\\WooCommerce\\Plugin' => $baseDir . '/includes/class-plugin.php',
+    'Beast\\WooCommerce\\PostNL' => $baseDir . '/includes/class-postnl.php',
     'Beast\\WooCommerce\\Settings' => $baseDir . '/includes/class-settings.php',
     'Beast\\WooCommerce\\Translations' => $baseDir . '/includes/class-translations.php',
     'Beast\\WooCommerce\\Utils' => $baseDir . '/includes/class-utils.php',

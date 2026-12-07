@@ -30,7 +30,7 @@ class Plugin {
 	 *
 	 * @var string
 	 */
-	public static $version = '0.9.0';
+	public static $version = '0.10.0';
 
 	/**
 	 * Get singleton instance of plugin.
@@ -59,6 +59,7 @@ class Plugin {
 		new Menu();
 		new MetaBox();
 		new OrderList();
+		new PostNL();
 		new Settings();
 		new Translations();
 	}
@@ -109,6 +110,14 @@ class Plugin {
 		if ( ! empty( $items ) ) {
 			$body['items'] = $items;
 		}
+
+		/**
+		 * Filter the shipment sent to B-east.
+		 *
+		 * @param array    $body  The shipment as sent to B-east.
+		 * @param WC_Order $order The order.
+		 */
+		$body = apply_filters( 'beast_shipment', $body, $order );
 
 		$url      = BEAST_API_BASE_URL . '/shipments';
 		$headers  = array(

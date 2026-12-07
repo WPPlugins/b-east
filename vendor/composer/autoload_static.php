@@ -28,6 +28,7 @@ class ComposerStaticInitc2e06a6cefeb5b5a56e25020d7068294
         'Beast\\WooCommerce\\MetaBox' => __DIR__ . '/../..' . '/includes/class-metabox.php',
         'Beast\\WooCommerce\\OrderList' => __DIR__ . '/../..' . '/includes/class-orderlist.php',
         'Beast\\WooCommerce\\Plugin' => __DIR__ . '/../..' . '/includes/class-plugin.php',
+        'Beast\\WooCommerce\\PostNL' => __DIR__ . '/../..' . '/includes/class-postnl.php',
         'Beast\\WooCommerce\\Settings' => __DIR__ . '/../..' . '/includes/class-settings.php',
         'Beast\\WooCommerce\\Translations' => __DIR__ . '/../..' . '/includes/class-translations.php',
         'Beast\\WooCommerce\\Utils' => __DIR__ . '/../..' . '/includes/class-utils.php',

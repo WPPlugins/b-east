@@ -2,9 +2,9 @@
 Contributors: zachtwaarcas
 Tags: woocommerce, shipping
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.0
-Stable tag: 0.9.0
+Stable tag: 0.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,9 @@ Contact B-east customer support at info@b-east.nl.
 Our plugin connects to third-party services. We use WooCommerce order data to create a shipping label via B-east's API. More information can be found at https://app.b-east.nl/privacy-policy.
 
 == Changelog ==
+
+= 0.10 =
+* Add compatibility for third-party plugins with distinct house numbers.
 
 = 0.9 =
 * Also send the order items to B-east.
